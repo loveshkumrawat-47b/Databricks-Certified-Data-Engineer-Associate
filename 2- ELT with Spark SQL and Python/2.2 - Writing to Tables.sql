@@ -16,6 +16,11 @@
 
 -- COMMAND ----------
 
+-- MAGIC %python
+-- MAGIC display(dbutils.fs.ls(f"{dataset_bookstore}/orders"))
+
+-- COMMAND ----------
+
 CREATE TABLE orders AS
 SELECT * FROM parquet.`${dataset_bookstore}/orders`
 
@@ -32,6 +37,11 @@ SELECT * FROM orders
 
 CREATE OR REPLACE TABLE orders AS
 SELECT * FROM parquet.`${dataset_bookstore}/orders`
+
+-- COMMAND ----------
+
+CREATE OR REPLACE TABLE orders AS
+SELECT CURRENT_TIMESTAMP() AS load_time, * FROM parquet.`${dataset_bookstore}/orders`
 
 -- COMMAND ----------
 
@@ -100,6 +110,10 @@ USING books_updates u
 ON b.book_id = u.book_id AND b.title = u.title
 WHEN NOT MATCHED AND u.category = 'Computer Science' THEN 
   INSERT *
+
+-- COMMAND ----------
+
+SELECT * FROM books
 
 -- COMMAND ----------
 

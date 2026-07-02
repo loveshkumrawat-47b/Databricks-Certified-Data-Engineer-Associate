@@ -18,6 +18,7 @@
 
 -- MAGIC %python
 -- MAGIC # Configure the dataset path as a notebook parameter using Widgets, enabling its use in SQL queries through the ${dataset_bookstore} placeholder.
+-- MAGIC dataset_bookstore = "/Volumes/workspace/default/bookstore_dataset"
 -- MAGIC dbutils.widgets.text("dataset_bookstore", dataset_bookstore)
 
 -- COMMAND ----------
@@ -36,7 +37,7 @@ SELECT * FROM json.`${dataset_bookstore}/customers-json/export_*.json`
 
 -- COMMAND ----------
 
-SELECT * FROM json.`${dataset_bookstore}/customers-json`
+SELECT * FROM json.`${dataset_bookstore}/customers-json/`
 
 -- COMMAND ----------
 
@@ -91,9 +92,39 @@ SELECT * FROM csv.`${dataset_bookstore}/books-csv`
 --)
 --LOCATION "${dataset_bookstore}/books-csv"
 
+CREATE TABLE books_csv AS
+SELECT *
+FROM read_files(
+  CONCAT(:dataset_bookstore, "/books-csv"),
+  format => 'csv',
+  schema => 'book_id STRING, title STRING, author STRING, category STRING, price DOUBLE',
+  header => true,
+  delimiter => ';'
+);
+
 -- COMMAND ----------
 
---SELECT * FROM books_csv
+SELECT * FROM books_csv
+
+-- COMMAND ----------
+
+CREATE OR REPLACE VIEW vw_books_csv
+WITH SCHEMA EVOLUTION
+AS
+SELECT *
+FROM read_files(
+  CONCAT(:dataset_bookstore, "/books-csv"),
+  format => 'csv',
+  schema => 'book_id STRING, title STRING, author STRING, category STRING, price DOUBLE',
+  header => true,
+  delimiter => ';'
+);
+
+-- COMMAND ----------
+
+-- SELECT * FROM vw_books_csv
+DESCRIBE EXTENDED vw_books_csv
+
 
 -- COMMAND ----------
 
@@ -103,43 +134,44 @@ SELECT * FROM csv.`${dataset_bookstore}/books-csv`
 
 -- COMMAND ----------
 
---DESCRIBE EXTENDED books_csv
+DESCRIBE EXTENDED books_csv
 
 -- COMMAND ----------
 
 -- MAGIC %python
--- MAGIC #files = dbutils.fs.ls(f"{dataset_bookstore}/books-csv")
--- MAGIC #display(files)
+-- MAGIC files = dbutils.fs.ls(f"{dataset_bookstore}/books-csv")
+-- MAGIC display(files)
+-- MAGIC
 
 -- COMMAND ----------
 
 -- MAGIC %python
--- MAGIC #(spark.read
--- MAGIC #        .table("books_csv")
--- MAGIC #      .write
--- MAGIC #        .mode("append")
--- MAGIC #        .format("csv")
--- MAGIC #        .option('header', 'true')
--- MAGIC #        .option('delimiter', ';')
--- MAGIC #        .save(f"{dataset_bookstore}/books-csv"))
+-- MAGIC (spark.read
+-- MAGIC        .table("books_csv")
+-- MAGIC      .write
+-- MAGIC        .mode("append")
+-- MAGIC        .format("csv")
+-- MAGIC        .option('header', 'true')
+-- MAGIC        .option('delimiter', ';')
+-- MAGIC        .save(f"{dataset_bookstore}/books-csv"))
 
 -- COMMAND ----------
 
 -- MAGIC %python
--- MAGIC #files = dbutils.fs.ls(f"{dataset_bookstore}/books-csv")
--- MAGIC #display(files)
+-- MAGIC files = dbutils.fs.ls(f"{dataset_bookstore}/books-csv")
+-- MAGIC display(files)
 
 -- COMMAND ----------
 
---SELECT COUNT(*) FROM books_csv
+SELECT COUNT(*) FROM books_csv
 
 -- COMMAND ----------
 
---REFRESH TABLE books_csv
+REFRESH TABLE books_csv
 
 -- COMMAND ----------
 
---SELECT COUNT(*) FROM books_csv
+SELECT COUNT(*) FROM books_csv
 
 -- COMMAND ----------
 

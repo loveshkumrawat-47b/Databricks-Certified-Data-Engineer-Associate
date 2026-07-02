@@ -30,7 +30,7 @@ DESCRIBE customers
 
 -- COMMAND ----------
 
-SELECT customer_id, profile:first_name, profile:address:country 
+SELECT customer_id, profile:first_name, profile:address:country
 FROM customers
 
 -- COMMAND ----------
@@ -152,8 +152,16 @@ SELECT * FROM orders_updates
 -- COMMAND ----------
 
 SELECT * FROM orders 
-MINUS 
+EXCEPT
 SELECT * FROM orders_updates 
+
+-- COMMAND ----------
+
+EXPLAIN FORMATTED
+SELECT  /*+ BROADCAST(a), MERGE(a, b) */ *
+FROM orders a
+LEFT SEMI JOIN orders_updates b
+ON a.customer_id = b.customer_id;
 
 -- COMMAND ----------
 
@@ -162,7 +170,15 @@ SELECT * FROM orders_updates
 
 -- COMMAND ----------
 
-CREATE OR REPLACE TABLE transactions AS
+select count(distinct customer_id, book_id) from orders_enriched
+
+-- COMMAND ----------
+
+select distinct book_id from orders_enriched order by book_id
+
+-- COMMAND ----------
+
+CREATE OR REPLACE TABLE pivoted_transactions AS
 
 SELECT * FROM (
   SELECT
@@ -170,15 +186,56 @@ SELECT * FROM (
     book.book_id AS book_id,
     book.quantity AS quantity
   FROM orders_enriched
-) PIVOT (
+)
+PIVOT (
   sum(quantity) FOR book_id in (
     'B01', 'B02', 'B03', 'B04', 'B05', 'B06',
     'B07', 'B08', 'B09', 'B10', 'B11', 'B12'
   )
 );
 
-SELECT * FROM transactions
+SELECT * FROM pivoted_transactions
 
 -- COMMAND ----------
 
+SELECT *
+FROM pivoted_transactions
+UNPIVOT INCLUDE NULLS (
+    quantity FOR book_id in (
+    B01 AS b01, B02, B03, B04, B05, B06,
+    B07, B08, B09, B10, B11, B12
+  )
+);
+
+-- COMMAND ----------
+
+SELECT
+  customer_id,
+  s.book_id,
+  s.quantity
+FROM pivoted_transactions
+LATERAL VIEW STACK(
+  12,
+  'B01', B01,
+  'B02', B02,
+  'B03', B03,
+  'B04', B04,
+  'B05', B05,
+  'B06', B06,
+  'B07', B07,
+  'B08', B08,
+  'B09', B09,
+  'B10', B10,
+  'B11', B11,
+  'B12', B12
+) s AS book_id, quantity
+where quantity is not null;
+
+
+-- COMMAND ----------
+
+SELECT *
+FROM orders o
+INNER JOIN customers c
+ON o.customer_id <=> c.customer_id;
 

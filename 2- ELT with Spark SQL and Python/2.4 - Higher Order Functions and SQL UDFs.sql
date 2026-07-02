@@ -29,6 +29,7 @@ SELECT * FROM orders
 SELECT
   order_id,
   books,
+  size(books),
   FILTER (books, i -> i.quantity >= 2) AS multiple_copies
 FROM orders
 
@@ -58,6 +59,77 @@ SELECT
     b -> CAST(b.subtotal * 0.8 AS INT)
   ) AS subtotal_after_discount
 FROM orders;
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ## ANY
+
+-- COMMAND ----------
+
+SELECT
+  order_id,
+  EXISTS (
+    books,
+    b -> b.book_id = "B01"
+  ) AS b01_exist,
+  books
+FROM orders;
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ## ALL
+
+-- COMMAND ----------
+
+SELECT
+  order_id,
+  FORALL (
+    books,
+    b -> b.quantity > 1
+  ) AS all_more_than_1,
+  books
+FROM orders;
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ##
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ## REDUCE
+
+-- COMMAND ----------
+
+SELECT
+  order_id,
+  AGGREGATE (
+    books,
+    0,
+    (acc, b) -> acc + b.quantity
+  ) AS total_quantity,
+  books
+FROM orders;
+
+-- COMMAND ----------
+
+-- MAGIC %md
+-- MAGIC ##ZIP
+
+-- COMMAND ----------
+
+SELECT zip_with(array(1,2,3), array(10,20,30), (x, y) -> x + y) AS result;
+
+-- COMMAND ----------
+
+SELECT AGGREGATE(
+    ARRAY(1, 2, 3),
+    CAST(ARRAY() AS ARRAY<INT>),
+    (acc, x) -> CONCAT(acc, ARRAY(x * 2))
+) AS result;
 
 -- COMMAND ----------
 
@@ -104,3 +176,25 @@ FROM customers
 
 DROP FUNCTION get_url;
 DROP FUNCTION site_type;
+
+-- COMMAND ----------
+
+CREATE OR REPLACE FUNCTION calculate_bmi(weight_kg DOUBLE, height_m DOUBLE)
+RETURNS DOUBLE
+LANGUAGE PYTHON
+AS $$
+return weight_kg / (height_m ** 2)
+$$;
+
+
+-- COMMAND ----------
+
+select calculate_bmi(70, 1.8)
+
+-- COMMAND ----------
+
+DESCRIBE FUNCTION calculate_bmi
+
+-- COMMAND ----------
+
+
