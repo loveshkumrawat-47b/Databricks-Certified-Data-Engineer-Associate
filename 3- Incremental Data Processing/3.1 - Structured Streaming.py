@@ -24,6 +24,17 @@
 
 # COMMAND ----------
 
+# MAGIC %sql
+# MAGIC SELECT * FROM books_streaming_tmp_vw
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC CREATE OR REPLACE TEMP VIEW _books_streaming_tmp_vw AS
+# MAGIC SELECT * FROM STREAM books
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC
 # MAGIC ## Displaying Streaming Data
@@ -84,19 +95,19 @@ sorted_books_df = books_streaming_df.orderBy("author")
 # Recommended Solution: Use Delta Live Tables (DLT) pipelines (Lecture 31) with Continuous mode.
 # Alternative Workaround: use trigger AvailableNow
 
-#(spark.table("author_counts_tmp_vw")                               
-#      .writeStream  
-#      .trigger(processingTime='4 seconds')
-#      .outputMode("complete")
-#      .option("checkpointLocation", f"{checkpoints_bookstore}/author_counts")
-#      .table("author_counts")
-#)
+(spark.table("author_counts_tmp_vw")                               
+     .writeStream  
+     .trigger(processingTime='4 seconds')
+     .outputMode("complete")
+     .option("checkpointLocation", f"{checkpoints_bookstore}/author_counts")
+     .table("author_counts")
+)
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC --SELECT *
-# MAGIC --FROM author_counts
+# MAGIC SELECT *
+# MAGIC FROM author_counts
 
 # COMMAND ----------
 
@@ -140,3 +151,7 @@ sorted_books_df = books_streaming_df.orderBy("author")
 # MAGIC %sql
 # MAGIC SELECT *
 # MAGIC FROM author_counts
+
+# COMMAND ----------
+
+

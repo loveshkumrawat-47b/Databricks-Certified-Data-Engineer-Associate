@@ -17,7 +17,13 @@ display(customers_df.select("customer_id", "email"))
 
 from pyspark.sql.functions import col
 
-display( customers_df.select(col("customer_id"), col("email").alias("customer_email"), col("updated").cast("timestamp")) )
+display(
+    customers_df.select(
+        col("customer_id"),
+        col("email").alias("customer_email"),
+        col("updated").cast("timestamp"),
+    )
+)
 
 # COMMAND ----------
 
@@ -201,3 +207,14 @@ customers_details_df.write.mode("overwrite").saveAsTable("customers_details")
 
 # MAGIC %sql
 # MAGIC SELECT * FROM customers_details
+
+# COMMAND ----------
+
+from delta.tables import DeltaTable
+
+customers_details_read = DeltaTable.forName(spark, "customers_details")
+display(customers_details_read.history())
+
+# COMMAND ----------
+
+

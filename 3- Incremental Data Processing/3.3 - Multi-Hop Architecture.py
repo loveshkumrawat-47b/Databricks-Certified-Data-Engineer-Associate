@@ -199,7 +199,7 @@ process_gold()
 
 # COMMAND ----------
 
-load_new_data()
+load_new_data(all=True)
 
 process_bronze()
 process_silver()
@@ -217,3 +217,7 @@ for s in spark.streams.active:
     print("Stopping stream: " + s.id)
     s.stop()
     s.awaitTermination()
+
+# COMMAND ----------
+
+

@@ -94,3 +94,7 @@ display(files)
 # COMMAND ----------
 
 dbutils.fs.rm(f"{checkpoints_bookstore}/orders", True)
+
+# COMMAND ----------
+
+
